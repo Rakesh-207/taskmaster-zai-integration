@@ -1,0 +1,50 @@
+# Tea Making Process
+
+## Overview
+This project defines the step-by-step process for making a perfect cup of tea.
+
+## Requirements
+
+### Step 1: Water Preparation
+- Fill a kettle with fresh, cold water
+- Heat water to appropriate temperature:
+  - Black tea: 100°C (212°F) - rolling boil
+  - Green tea: 80°C (176°F) - just before boiling
+  - Herbal tea: 100°C (212°F) - rolling boil
+- Use filtered water for best taste
+
+### Step 2: Tea Selection and Preparation
+- Choose high-quality tea leaves (loose leaf or tea bag)
+- Measure appropriate amount:
+  - Loose leaf: 1 teaspoon per cup (240ml)
+  - Tea bag: 1 bag per cup
+- Place tea in teapot or cup
+
+### Step 3: Brewing
+- Pour hot water over tea leaves
+- Steep for appropriate time:
+  - Black tea: 3-5 minutes
+  - Green tea: 2-3 minutes
+  - Herbal tea: 5-7 minutes
+- Cover while steeping to retain heat
+
+### Step 4: Serving
+- Remove tea leaves or bag
+- Add optional enhancements:
+  - Sugar, honey, or sweetener to taste
+  - Milk or cream for black tea
+  - Lemon for iced tea
+- Stir gently
+- Serve hot and enjoy
+
+## Success Criteria
+- Water heated to correct temperature
+- Tea steeped for appropriate duration
+- Tea has proper flavor and aroma
+- Presentation is appealing
+
+## Notes
+- Never boil tea leaves in water (makes it bitter)
+- Use freshly boiled water for black tea
+- Let boiled water cool slightly for green tea
+- Experiment with steeping times for personal preference

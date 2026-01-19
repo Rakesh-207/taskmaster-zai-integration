@@ -1,32 +1,106 @@
 # Task Master + Z.AI GLM 4.7 Integration
 
-This repository documents the configuration and setup for integrating **Task Master MCP** with **Z.AI's GLM 4.7 model** using the Z.AI Coding Plan.
+This repository documents the configuration for using **Task Master MCP** with **Z.AI's GLM 4.7 model** (Coding Plan).
 
-## What Is This?
+## Quick Setup on a New Device
 
-This is a Task Master project configured to use **GLM 4.7** (from Z.AI/Zhipu AI) instead of OpenAI models. Task Master is an AI-powered task management MCP (Model Context Protocol) server that helps break down projects into tasks and subtasks.
-
-## Problem Solved
-
-The default Task Master setup uses OpenAI models. This configuration enables:
-- ✅ Using **GLM 4.7** (Z.AI's flagship coding model) for all AI operations
-- ✅ Compatible with the **Z.AI Coding Plan** (different API endpoint from regular Z.AI)
-- ✅ Works with Gemini CLI via MCP server integration
-
-## Configuration
-
-### Z.AI Coding Plan Endpoint
-```
-https://api.z.ai/api/coding/paas/v4/
+### Step 1: Install Gemini CLI (if not installed)
+```bash
+npm install -g @anthropic/gemini-cli
+# or follow Gemini CLI installation instructions
 ```
 
-> **Note:** This is different from the regular Z.AI API (`/paas/v4/`). The Coding Plan uses the `/coding/paas/v4/` endpoint.
+### Step 2: Configure MCP Server
 
-### Task Master Config (`.taskmaster/config.json`)
+Create/edit `~/.gemini/antigravity/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "task-master-ai": {
+      "command": "npx",
+      "args": ["-y", "task-master-ai"],
+      "env": {
+        "ZAI_API_KEY": "YOUR_ZAI_API_KEY_HERE",
+        "ZAI_BASE_URL": "https://api.z.ai/api/coding/paas/v4/",
+        "TASK_MASTER_PROVIDER": "zai",
+        "TASK_MASTER_MODEL": "glm-4.7",
+        "TASK_MASTER_TOOLS": "standard",
+        "MAIN_PROVIDER": "zai",
+        "MAIN_MODEL": "glm-4.7",
+        "MAIN_BASE_URL": "https://api.z.ai/api/coding/paas/v4/",
+        "RESEARCH_PROVIDER": "zai",
+        "RESEARCH_MODEL": "glm-4.7",
+        "RESEARCH_BASE_URL": "https://api.z.ai/api/coding/paas/v4/",
+        "FALLBACK_PROVIDER": "zai",
+        "FALLBACK_MODEL": "glm-4.7",
+        "FALLBACK_BASE_URL": "https://api.z.ai/api/coding/paas/v4/"
+      }
+    }
+  }
+}
+```
+
+> **⚠️ Replace `YOUR_ZAI_API_KEY_HERE` with your actual Z.AI API key from [z.ai](https://z.ai)**
+
+### Step 3: Restart Gemini CLI
+
+```bash
+# Exit and restart Gemini CLI for changes to take effect
+```
+
+### Step 4: Test
+
+In Gemini CLI, run:
+```
+Use add_task to add a task "Test hello world"
+```
+
+If it works, you'll see the task created with `providerName: "zai"`.
+
+---
+
+## Important Notes
+
+### Coding Plan Endpoint
+The Z.AI Coding Plan uses a **different endpoint** than regular Z.AI:
+- ❌ Regular: `https://api.z.ai/api/paas/v4/`
+- ✅ Coding Plan: `https://api.z.ai/api/coding/paas/v4/`
+
+### Global vs Project Config
+- **Global**: `~/.gemini/antigravity/mcp_config.json` applies to ALL directories
+- **Project**: `.taskmaster/config.json` applies only to that project (can override global)
+
+### Verified Working Tools
+| Tool | Status |
+|------|--------|
+| `add_task` | ✅ Works |
+| `expand_task` | ✅ Works |
+| `update_subtask` | ✅ Works |
+| `parse_prd` | ✅ Works |
+| `analyze_project_complexity` | ✅ Works |
+
+---
+
+## Project-Specific Config (Optional)
+
+If you want a project-specific config, create `.taskmaster/config.json`:
+
 ```json
 {
   "models": {
     "main": {
+      "provider": "zai",
+      "modelId": "glm-4.7",
+      "temperature": 0.2,
+      "baseURL": "https://api.z.ai/api/coding/paas/v4/"
+    },
+    "research": {
+      "provider": "zai",
+      "modelId": "glm-4.7",
+      "baseURL": "https://api.z.ai/api/coding/paas/v4/"
+    },
+    "fallback": {
       "provider": "zai",
       "modelId": "glm-4.7",
       "baseURL": "https://api.z.ai/api/coding/paas/v4/"
@@ -35,62 +109,12 @@ https://api.z.ai/api/coding/paas/v4/
 }
 ```
 
-### MCP Config (`~/.gemini/antigravity/mcp_config.json`)
-```json
-{
-  "mcpServers": {
-    "task-master-ai": {
-      "env": {
-        "ZAI_API_KEY": "your-api-key",
-        "ZAI_BASE_URL": "https://api.z.ai/api/coding/paas/v4/",
-        "TASK_MASTER_PROVIDER": "zai",
-        "TASK_MASTER_MODEL": "glm-4.7"
-      }
-    }
-  }
-}
-```
-
-## Verified Working Tools
-
-All AI-dependent Task Master tools have been tested and work correctly:
-
-| Tool | Description |
-|------|-------------|
-| `add_task` | AI-generated task creation |
-| `expand_task` | Break tasks into subtasks |
-| `update_subtask` | AI-enhanced subtask updates |
-| `parse_prd` | Generate tasks from PRD documents |
-| `analyze_project_complexity` | AI complexity analysis |
-
-## Files in This Repository
-
-| File | Purpose |
-|------|---------|
-| `.taskmaster/config.json` | Task Master project configuration |
-| `.taskmaster/tasks/tasks.json` | Current task database |
-| `.env.example` | Example environment variables |
-| `.gitignore` | Git ignore rules |
-
-## What's Excluded (via .gitignore)
-
-- `z_ai_open_ai/` - Cloudflare Worker proxy (alternative approach, contains secrets)
-- `taskmaster-source/` - Task Master source code (for reference only)
-- `node_modules/` - Dependencies
-
-## Quick Start
-
-1. Clone this repository
-2. Set your `ZAI_API_KEY` in `~/.gemini/antigravity/mcp_config.json`
-3. Start Gemini CLI
-4. Use Task Master MCP tools (e.g., `add_task`, `get_tasks`)
-
-## Related Resources
-
-- [Z.AI Open Platform](https://docs.z.ai/)
-- [Task Master MCP](https://github.com/task-master-ai/task-master-ai)
-- [GLM 4.7 Documentation](https://bigmodel.cn/dev/howuse/glm-4.7)
-
 ---
 
+## Resources
+- [Z.AI Open Platform](https://docs.z.ai/)
+- [Task Master MCP](https://github.com/task-master-ai/task-master-ai)
+- [GLM 4.7 Docs](https://bigmodel.cn/dev/howuse/glm-4.7)
+
+---
 *Last updated: 2026-01-19*
